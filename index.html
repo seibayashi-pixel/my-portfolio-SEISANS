@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEISANS Movie and photo service</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        british: {
+                            DEFAULT: '#004225', // British Green
+                            light: '#0A5C36',
+                            dark: '#002E19'
+                        },
+                        royal: {
+                            DEFAULT: '#102542', // Deep Royal Blue for Background
+                            light: '#4169E1',   // Standard Royal Blue for accents
+                            lighter: '#E8F0FE'
+                        },
+                        gold: {
+                            DEFAULT: '#C5A059',
+                            light: '#E6C67C',
+                            dark: '#8A6D3B'
+                        },
+                        accent: {
+                            red: '#8B0000', // Deep Red
+                            redLight: '#DC143C'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans JP', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base transitions */
+        body {
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Gallery Hover Effects */
+        .gallery-item {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .gallery-item:hover {
+            transform: scale(1.02);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #102542; 
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #102542; 
+        }
+        html:not(.dark) ::-webkit-scrollbar-track {
+            background: #f3f4f6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #004225; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C5A059; 
+        }
+
+        .text-gold-gradient {
+            background: linear-gradient(to right, #C5A059, #E6C67C, #C5A059);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+    </style>
+</head>
+<body class="antialiased bg-white text-british dark:bg-royal dark:text-gray-100">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300 bg-white/90 dark:bg-royal/90 backdrop-blur-md border-b border-gray-200 dark:border-royal-light/30" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20 transition-all duration-300" id="nav-container">
+                <!-- Logo -->
+                <div class="flex-shrink-0 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <span class="serif text-2xl font-bold tracking-wider text-british dark:text-white">SEISANS</span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-sm font-medium hover:text-gold transition-colors">Home</a>
+                    <a href="#portfolio" class="text-sm font-medium hover:text-gold transition-colors">Portfolio</a>
+                    <a href="#services" class="text-sm font-medium hover:text-gold transition-colors">Services</a>
+                    <a href="#about" class="text-sm font-medium hover:text-gold transition-colors">About</a>
+                    <a href="#contact" class="bg-british text-white dark:bg-white dark:text-royal px-5 py-2 rounded-full text-sm font-bold hover:bg-accent-red hover:text-white dark:hover:bg-gold dark:hover:text-black transition-all duration-300 shadow-lg">
+                        Contact
+                    </a>
+                    
+                    <!-- Dark/Light Mode Toggle -->
+                    <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 transition-colors focus:outline-none">
+                        <i class="fas fa-moon text-british hidden dark:block dark:text-gold text-lg"></i>
+                        <i class="fas fa-sun text-accent-red block dark:hidden text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="-mr-2 flex md:hidden items-center space-x-4">
+                    <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 transition-colors focus:outline-none">
+                        <i class="fas fa-moon text-british hidden dark:block dark:text-gold"></i>
+                        <i class="fas fa-sun text-accent-red block dark:hidden"></i>
+                    </button>
+                    <button type="button" onclick="toggleMobileMenu()" class="inline-flex items-center justify-center p-2 rounded-md text-british dark:text-white hover:bg-gray-200 dark:hover:bg-white/10 focus:outline-none">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden bg-white dark:bg-royal border-t border-gray-200 dark:border-white/10" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3 text-center">
+                <a href="#home" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100 dark:hover:bg-white/10">Home</a>
+                <a href="#portfolio" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100 dark:hover:bg-white/10">Portfolio</a>
+                <a href="#services" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100 dark:hover:bg-white/10">Services</a>
+                <a href="#about" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium hover:bg-gray-100 dark:hover:bg-white/10">About</a>
+                <a href="#contact" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-md text-base font-medium bg-british text-white dark:bg-gold dark:text-royal mt-4">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden pt-16 md:pt-20">
+        <!-- Background -->
+        <div class="absolute inset-0 z-0">
+            <!-- Overlay Gradient for Readability -->
+            <div class="absolute inset-0 bg-gradient-to-b from-royal/40 via-royal/60 to-white dark:from-black/60 dark:via-royal/80 dark:to-royal z-10"></div>
+            <!-- Background Image -->
+            <img src="DSC08623.jpg" alt="Hero Background" class="w-full h-full object-cover">
+        </div>
+
+        <div class="relative z-20 text-center px-4 max-w-5xl mx-auto fade-in-up">
+            <!-- Shortened margins to reduce top spacing -->
+            <p class="text-xs md:text-sm font-bold tracking-[0.4em] uppercase text-british dark:text-gold mb-2 md:mb-3 drop-shadow-md">
+                Professional Creative Studio
+            </p>
+            <h1 class="serif text-4xl md:text-6xl lg:text-7xl font-bold text-british dark:text-white mb-6 md:mb-8 leading-tight drop-shadow-lg">
+                SEISANS <br/>
+                <span class="text-2xl md:text-4xl italic font-normal text-gold dark:text-gold-gradient block mt-1">Movie and photo service</span>
+            </h1>
+            
+            <div class="bg-white/80 dark:bg-black/40 backdrop-blur-sm p-6 md:p-8 rounded-lg border border-british/10 dark:border-white/10 shadow-2xl mb-8 md:mb-10 max-w-3xl mx-auto">
+                <p class="text-british dark:text-gray-200 text-base md:text-lg leading-relaxed font-light">
+                    東海地区でダンスライブ、音楽ライブ、個人の宣材撮影で15年以上の実績を有する SEISANS Movie and photo service です。<br class="hidden md:block">
+                    動画撮影と個人のプロフィール撮影（写真と動画）をメインで活動しています。<br class="hidden md:block">
+                    また昨年からドローンポートレイト動画撮影もスタートしお客様に喜んでいただいています。
+                </p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <a href="#contact" class="px-8 py-3 bg-accent-red text-white font-bold rounded hover:bg-red-700 transition-all duration-300 uppercase tracking-widest text-sm shadow-lg transform hover:-translate-y-1">
+                    Contact Us
+                </a>
+                <a href="#portfolio" class="px-8 py-3 border border-british text-british dark:border-white dark:text-white hover:bg-british hover:text-white dark:hover:bg-white dark:hover:text-royal transition-all duration-300 uppercase tracking-widest text-sm rounded">
+                    View Works
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Portfolio Section -->
+    <section id="portfolio" class="py-20 bg-gray-50 dark:bg-royal">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 fade-in-up">
+                <h2 class="serif text-3xl md:text-4xl text-british dark:text-white mb-4">Selected Works</h2>
+                <div class="w-20 h-1 bg-gold mx-auto mb-8 rounded-full"></div>
+                
+                <!-- Filter Buttons -->
+                <div class="flex justify-center space-x-6 text-sm tracking-widest uppercase">
+                    <button onclick="filterGallery('all')" class="filter-btn active font-bold text-british dark:text-white border-b-2 border-accent-red pb-1 transition-all" data-filter="all">All</button>
+                    <button onclick="filterGallery('photo')" class="filter-btn text-gray-500 dark:text-gray-400 hover:text-british dark:hover:text-white border-b-2 border-transparent hover:border-british dark:hover:border-white pb-1 transition-all" data-filter="photo">Photo</button>
+                    <button onclick="filterGallery('video')" class="filter-btn text-gray-500 dark:text-gray-400 hover:text-british dark:hover:text-white border-b-2 border-transparent hover:border-british dark:hover:border-white pb-1 transition-all" data-filter="video">Video</button>
+                </div>
+            </div>
+
+            <!-- Gallery Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="gallery-grid">
+                
+                <!-- Dance Live (Photo) -->
+                <div class="gallery-item group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-lg shadow-xl" data-category="photo" onclick="openLightbox(this)">
+                    <img src="_A7_0255.jpg" alt="Dance Live" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-british/80 dark:bg-royal/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <div class="text-center transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 px-4">
+                            <p class="text-gold text-lg serif italic">Dance Performance</p>
+                            <p class="text-white text-xs uppercase tracking-widest mt-1">Live Photography</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Music Live (Video) -->
+                <div class="gallery-item group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-lg shadow-xl" data-category="video" onclick="playVideo('https://www.w3schools.com/html/mov_bbb.mp4')">
+                    <img src="スチル 2025-12-05 155945_1.5.1.jpg" alt="Music Live" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                        <div class="w-16 h-16 bg-accent-red/90 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                            <i class="fas fa-play text-white text-xl ml-1"></i>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/90 to-transparent">
+                        <p class="text-white text-sm font-bold">Music Live Event</p>
+                    </div>
+                </div>
+
+                <!-- Artist Profile (Photo) -->
+                <div class="gallery-item group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-lg shadow-xl" data-category="photo" onclick="openLightbox(this)">
+                    <img src="_A7_1500.jpg1.png" alt="Artist Profile" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-british/80 dark:bg-royal/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <div class="text-center transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 px-4">
+                            <p class="text-gold text-lg serif italic">Artist Profile</p>
+                            <p class="text-white text-xs uppercase tracking-widest mt-1">Portrait</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Drone Portrait (Video) -->
+                <div class="gallery-item group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-lg shadow-xl" data-category="video" onclick="playVideo('https://www.w3schools.com/html/mov_bbb.mp4')">
+                    <img src="DSC08620.jpg" alt="Drone Portrait" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                        <div class="w-16 h-16 bg-accent-red/90 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                            <i class="fas fa-play text-white text-xl ml-1"></i>
+                        </div>
+                    </div>
+                     <div class="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/90 to-transparent">
+                        <p class="text-white text-sm font-bold">Drone Portrait</p>
+                        <span class="text-gold text-xs">New Service</span>
+                    </div>
+                </div>
+
+                <!-- Stage Lighting (Photo) -->
+                <div class="gallery-item group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-lg shadow-xl" data-category="photo" onclick="openLightbox(this)">
+                    <img src="DSC06337 (1).png" alt="Stage Lighting" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-british/80 dark:bg-royal/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                        <div class="text-center transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 px-4">
+                            <p class="text-gold text-lg serif italic">Stage Moments</p>
+                            <p class="text-white text-xs uppercase tracking-widest mt-1">Event Photography</p>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Promotional Video (Video) -->
+                 <div class="gallery-item group relative aspect-[4/5] cursor-pointer overflow-hidden rounded-lg shadow-xl" data-category="video" onclick="playVideo('https://www.w3schools.com/html/mov_bbb.mp4')">
+                    <img src="スチル 2025-07-23 062102_1.3.1.jpg" alt="Promotion" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                        <div class="w-16 h-16 bg-accent-red/90 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                            <i class="fas fa-play text-white text-xl ml-1"></i>
+                        </div>
+                    </div>
+                    <div class="absolute bottom-0 left-0 w-full p-4 bg-gradient-to-t from-black/90 to-transparent">
+                        <p class="text-white text-sm font-bold">Promotional Movie</p>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="text-center mt-12">
+                <a href="https://instagram.com" target="_blank" class="inline-flex items-center text-british dark:text-gray-300 hover:text-accent-red dark:hover:text-gold border-b border-current transition-colors pb-1 text-sm tracking-widest uppercase">
+                    <i class="fab fa-instagram mr-2"></i> View More on Instagram
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-20 bg-white dark:bg-[#0a1930]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="fade-in-up order-2 md:order-1">
+                    <h2 class="serif text-3xl md:text-4xl text-british dark:text-white mb-6">Our Services</h2>
+                    <p class="text-gray-600 dark:text-gray-400 mb-8 leading-relaxed">
+                        15年以上の実績に基づいた確かな技術で、アーティストやイベントの魅力を最大限に引き出します。
+                        静止画から動画、最新のドローン撮影まで、ワンストップで対応可能です。
+                    </p>
+                    
+                    <div class="space-y-6">
+                        <div class="group border-l-4 border-british pl-6 py-2 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-default">
+                            <h3 class="text-xl font-bold text-british dark:text-gold mb-1">Live Performance</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">ダンスライブ、音楽ライブの臨場感あふれる記録撮影（動画・写真）</p>
+                        </div>
+                        <div class="group border-l-4 border-gray-300 dark:border-gray-700 pl-6 py-2 hover:border-british dark:hover:border-gold transition-colors duration-300 cursor-default">
+                            <h3 class="text-xl font-bold text-british dark:text-gold mb-1">Profile Shooting</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">アーティスト写真、宣材写真、自己紹介動画の制作</p>
+                        </div>
+                        <div class="group border-l-4 border-gray-300 dark:border-gray-700 pl-6 py-2 hover:border-british dark:hover:border-gold transition-colors duration-300 cursor-default">
+                            <h3 class="text-xl font-bold text-british dark:text-gold mb-1">Drone Portrait <span class="text-xs bg-accent-red text-white px-2 py-0.5 rounded ml-2">New</span></h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">ドローンを使用したダイナミックかつシネマティックな人物動画撮影</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2 relative h-96 md:h-full min-h-[400px] fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="absolute inset-0 bg-british/20 dark:bg-royal/40 z-10 rounded-lg mix-blend-multiply"></div>
+                    <img src="_DSC0154-2_original.jpg" alt="Camera Gear" class="w-full h-full object-cover rounded-lg shadow-2xl">
+                    <div class="absolute -bottom-6 -left-6 bg-white dark:bg-british text-british dark:text-white p-6 shadow-xl rounded-sm hidden md:block z-20 border border-gray-100 dark:border-none">
+                        <p class="serif text-4xl font-bold text-gold">15+</p>
+                        <p class="text-xs uppercase tracking-widest mt-1 font-bold">Years Experience</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About / Profile -->
+    <section id="about" class="py-20 bg-british/5 dark:bg-royal border-t border-british/10 dark:border-white/5">
+        <div class="max-w-4xl mx-auto px-4 text-center fade-in-up">
+            <div class="w-32 h-32 mx-auto mb-6 rounded-full overflow-hidden border-4 border-gold shadow-lg">
+                <img src="A7_01134_pp.png" alt="Satoru Seibayashi" class="w-full h-full object-cover">
+            </div>
+            <h2 class="serif text-3xl md:text-4xl text-british dark:text-white mb-2">Satoru Seibayashi</h2>
+            <p class="text-accent-red font-bold text-sm uppercase tracking-widest mb-6">Videographer / Photographer</p>
+            <div class="max-w-2xl mx-auto">
+                <p class="text-gray-700 dark:text-gray-300 leading-loose mb-8">
+                    東海地区を中心に活動。ダンスや音楽の現場で培った「一瞬を逃さない」感性で、
+                    クライアント様の魅力を最大限に引き出す映像・写真を制作いたします。
+                    新しい表現としてのドローン撮影も積極的に取り入れ、常に進化し続けるクリエイティブを提供します。
+                </p>
+            </div>
+            
+            <div class="flex justify-center space-x-6">
+                <a href="#" class="w-10 h-10 rounded-full bg-british text-white flex items-center justify-center hover:bg-gold transition-colors">
+                    <i class="fab fa-instagram"></i>
+                </a>
+                <a href="#" class="w-10 h-10 rounded-full bg-british text-white flex items-center justify-center hover:bg-gold transition-colors">
+                    <i class="fab fa-facebook-f"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-white dark:bg-[#0a1930] border-t border-gray-200 dark:border-gray-800">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 fade-in-up">
+                <h2 class="serif text-3xl md:text-4xl text-british dark:text-white mb-4">Contact</h2>
+                <p class="text-gray-600 dark:text-gray-400">
+                    撮影のご依頼、お見積り、その他ご相談はお気軽にどうぞ。<br>
+                    ２営業日以内に返信いたします。
+                </p>
+            </div>
+            
+            <form class="space-y-6 fade-in-up shadow-2xl p-8 rounded-lg bg-gray-50 dark:bg-royal/50 border border-gray-100 dark:border-white/5" onsubmit="event.preventDefault(); alert('お問い合わせありがとうございます。デモサイトのため送信されません。');">
+                <div>
+                    <label for="name" class="block text-sm font-bold text-british dark:text-gold mb-2">お名前 <span class="text-accent-red">*</span></label>
+                    <input type="text" id="name" required class="w-full bg-white dark:bg-black/50 border border-gray-300 dark:border-gray-600 rounded px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors" placeholder="山田 太郎">
+                </div>
+                <div>
+                    <label for="email" class="block text-sm font-bold text-british dark:text-gold mb-2">メールアドレス <span class="text-accent-red">*</span></label>
+                    <input type="email" id="email" required class="w-full bg-white dark:bg-black/50 border border-gray-300 dark:border-gray-600 rounded px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors" placeholder="email@example.com">
+                </div>
+                <div>
+                    <label for="message" class="block text-sm font-bold text-british dark:text-gold mb-2">お問い合わせ内容 <span class="text-accent-red">*</span></label>
+                    <textarea id="message" rows="5" required class="w-full bg-white dark:bg-black/50 border border-gray-300 dark:border-gray-600 rounded px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors" placeholder="撮影の内容や希望日時などをご記入ください"></textarea>
+                </div>
+                <div class="text-center pt-4">
+                    <button type="submit" class="inline-block px-12 py-4 bg-british text-white dark:bg-gold dark:text-royal font-bold uppercase tracking-widest hover:bg-accent-red dark:hover:bg-white transition-all transform hover:-translate-y-1 shadow-lg rounded">
+                        送信する
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-british dark:bg-black py-10 border-t border-british-light dark:border-gray-900">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center text-center md:text-left gap-4">
+            <div>
+                <span class="serif text-xl font-bold text-white tracking-wider block mb-1">SEISANS</span>
+                <span class="text-xs text-gold uppercase tracking-widest">Movie and photo service</span>
+            </div>
+            <p class="text-gray-300 text-xs">&copy; 2024 SEISANS Movie and photo service. All Rights Reserved.</p>
+            <div class="flex space-x-6">
+                <a href="#" class="text-white hover:text-gold transition-colors"><i class="fab fa-instagram text-xl"></i></a>
+                <a href="#" class="text-white hover:text-gold transition-colors"><i class="fab fa-facebook text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lightbox Modal for Photos -->
+    <div id="lightbox" class="fixed inset-0 z-[100] bg-black/95 hidden flex items-center justify-center p-4 backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <button onclick="closeLightbox()" class="absolute top-6 right-6 text-white hover:text-accent-red focus:outline-none transition-colors">
+            <i class="fas fa-times text-3xl"></i>
+        </button>
+        <img id="lightbox-img" src="" alt="Full screen" class="max-w-full max-h-[90vh] object-contain shadow-2xl border-2 border-gold/30">
+    </div>
+
+    <!-- Video Modal -->
+    <div id="video-modal" class="fixed inset-0 z-[100] bg-black/95 hidden flex items-center justify-center p-4 backdrop-blur-sm opacity-0 transition-opacity duration-300">
+        <button onclick="closeVideo()" class="absolute top-6 right-6 text-white hover:text-accent-red focus:outline-none transition-colors">
+            <i class="fas fa-times text-3xl"></i>
+        </button>
+        <div class="w-full max-w-5xl aspect-video bg-black rounded-lg overflow-hidden shadow-2xl relative border-2 border-gold/30">
+             <video id="modal-video-player" controls class="w-full h-full">
+                 <source src="" type="video/mp4">
+                 Your browser does not support the video tag.
+             </video>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle Logic
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        // Check local storage for theme preference
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+        } else {
+            document.documentElement.classList.add('dark');
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Gallery Filter Logic
+        function filterGallery(category) {
+            const items = document.querySelectorAll('.gallery-item');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(btn => {
+                if(btn.dataset.filter === category) {
+                    btn.classList.add('text-british', 'dark:text-white', 'border-accent-red');
+                    btn.classList.remove('text-gray-500', 'dark:text-gray-400', 'border-transparent');
+                } else {
+                    btn.classList.remove('text-british', 'dark:text-white', 'border-accent-red');
+                    btn.classList.add('text-gray-500', 'dark:text-gray-400', 'border-transparent');
+                }
+            });
+
+            items.forEach(item => {
+                if(category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                    setTimeout(() => {
+                        item.style.opacity = '1';
+                        item.style.transform = 'scale(1)';
+                    }, 50);
+                } else {
+                    item.style.opacity = '0';
+                    item.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        item.style.display = 'none';
+                    }, 300);
+                }
+            });
+        }
+
+        // Lightbox & Video Modal Functions
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+
+        function openLightbox(element) {
+            const img = element.querySelector('img');
+            lightboxImg.src = img.src;
+            lightbox.classList.remove('hidden');
+            void lightbox.offsetWidth;
+            lightbox.classList.add('opacity-100');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('opacity-100');
+            setTimeout(() => {
+                lightbox.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+
+        const videoModal = document.getElementById('video-modal');
+        const videoPlayer = document.getElementById('modal-video-player');
+
+        function playVideo(videoSrc) {
+            videoPlayer.src = videoSrc;
+            videoModal.classList.remove('hidden');
+            void videoModal.offsetWidth;
+            videoModal.classList.add('opacity-100');
+            document.body.style.overflow = 'hidden';
+            videoPlayer.play();
+        }
+
+        function closeVideo() {
+            videoPlayer.pause();
+            videoModal.classList.remove('opacity-100');
+            setTimeout(() => {
+                videoModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                videoPlayer.src = "";
+            }, 300);
+        }
+
+        // Event Listeners for closing modals
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        videoModal.addEventListener('click', (e) => {
+            if (e.target === videoModal) closeVideo();
+        });
+
+        // Intersection Observer for Scroll Animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            const navContainer = document.getElementById('nav-container');
+            if (window.scrollY > 50) {
+                navbar.classList.add('shadow-md');
+                navContainer.classList.remove('h-20');
+                navContainer.classList.add('h-16');
+            } else {
+                navbar.classList.remove('shadow-md');
+                navContainer.classList.remove('h-16');
+                navContainer.classList.add('h-20');
+            }
+        });
+    </script>
+</body>
+</html>
